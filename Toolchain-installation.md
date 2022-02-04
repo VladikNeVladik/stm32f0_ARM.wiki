@@ -50,49 +50,32 @@ sudo apt-get install gcc-arm-embedded
 
 The situation is a bit trickier: go to [GNU Arm Embedded Toolchain Downloads](https://developer.arm.com/tools-and-software/open-source-software/developer-tools/gnu-toolchain/gnu-rm/downloads) website and download the latest archive with the toolchain (as of now, **gcc-arm-none-eabi-9-2020-q2-update-x86_64-linux.tar.bz2**). 
 
-Create the file **integrate_arm_gcc.sh** and paste the code below:
+Unpack the tarball to the install directory, like this:
 
 ```
-#!/bin/bash
-
-if [ "$#" -ne 1 ]; then
-    echo "./integrate_gcc_arm.sh PATH_TO_TAR"
-    exit 1
-fi
-
-FILENAME=$1
-NAME=${FILENAME##*/}
-NAME=${NAME%-x86_64-linux.tar.bz2}
-
-echo "Unpacking..."
-tar xjf $FILENAME -C /usr/share/
-FILES=/usr/share/$NAME/bin/*
-
-for binary in $FILES
-do
-	bin_name=${binary##*/}
-	echo "Create symlink to "$bin_name
-	ln -s $binary /usr/bin/$bin_name
-	if [ $? -ne 0 ]; then
-		echo "oops, trying to fix..."
-		rm /usr/bin/$bin_name
-		ln -s $binary /usr/bin/$bin_name
-	fi
-done
-
-echo "Done!"
+cd ${install_dir} && tar xjf gcc-arm-none-eabi-_version_-linux.tar.bz2
 ```
 
-Make the script executable:
+${install_dir} is directory where you downloaded your file. _version_ is version of arm toolchain.
+
+After set path like this:
 
 ```
-chmod +x ./integrate_arm_gcc.sh
+${install_dir}/gcc-arm-none-eabi-*/bin/arm-none-eabi-gcc
 ```
 
-Then run the script with **sudo** passing the path to the tar archive as a script parameter. Here is an example:
+Or this:
 
 ```
-sudo ./integrate_arm_gcc.sh ./gcc-arm-none-eabi-9-2020-q2-update-x86_64-linux.tar.bz2
+export PATH=$PATH:${install_dir}/gcc-arm-none-eabi-*/bin
+```
+
+${install_dir} is directory where you saved unpacked file. Instead of * write full name of directory (version of gnu arm toolchain).
+
+To check if toolchain was succesfully installed write this in cmd line:
+
+```
+arm-none-eabi-gcc --version
 ```
 
 ##### Linux (Fedora)
